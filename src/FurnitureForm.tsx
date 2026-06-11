@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { MouseEventHandler, useEffect, useState } from 'react';
 import { Container, TextField, Button, Stack, Box, Typography } from '@mui/material';
 import { generateDocument } from './utils/WordGenerator';
 import { downloadFile } from './utils/DownloadFile';
@@ -47,9 +47,8 @@ const FurnitureForm: React.FC = () => {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Данные:', formData);
+  const handleSubmit: MouseEventHandler<HTMLButtonElement> = async (event) => {
+    event.preventDefault();
 
     setIsGenerating(true)
 
@@ -78,7 +77,7 @@ const FurnitureForm: React.FC = () => {
 
   return (
     <Container sx={{ ml: 0 }}>
-      <Box component="form" onSubmit={handleSubmit} sx={{ mt: 4 }}>
+      <Box component="form" sx={{ mt: 4 }}>
         <Typography variant="h5" color="text.secondary" align="center" sx={{ mb: 4 }}>
           Введите габаритные размеры изделия
         </Typography>
@@ -106,7 +105,7 @@ const FurnitureForm: React.FC = () => {
           />
           <TextField
             label="Длина"
-            name="length"
+            name="depth"
             type="number"
             value={formData.depth}
             onChange={handleChange}
