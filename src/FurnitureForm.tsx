@@ -4,7 +4,6 @@ import { generateDocument } from './utils/WordGenerator';
 import { downloadFile } from './utils/DownloadFile';
 import { FurnitureInputFormData } from './interfaces/FurnitureFormData';
 import calculateFurnitureData from './utils/CalculateFurnitureData';
-import { rangeArray } from './utils/helpers';
 import SectionForm from './SectionForm';
 import { defaultSectionFormData, SectionFormData } from './interfaces/SectionFormData';
 
@@ -20,17 +19,31 @@ const FurnitureForm: React.FC = () => {
   const [sectionsData, setSectionsData] = useState<SectionFormData[]>([])
 
   useEffect(() => {
-    updateSectionsData(formData.partitionCount + 1)
-  }, [formData])
+    const getNewSectionData = (previous: SectionFormData[], sectionCount: number) => {
+      if (sectionCount > previous.length) {
+        const newData = Array.from({ length: sectionCount - previous.length }).map(_ => defaultSectionFormData)
+        
+        return [
+          ...previous,
+          ...newData
+        ]
+      }
+      else {
+        return previous.slice(0, sectionCount)
+      }
+    }
 
-  useEffect(() => updateSectionsData(formData.partitionCount + 1), [])
+    setSectionsData((previous) => getNewSectionData(previous, formData.partitionCount + 1))
+  }, [formData])
 
   const [isGenerating, setIsGenerating] = useState<boolean>(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
+    setFormData((previous) => {
+      return {
+        ...previous,
+        [e.target.name]: Number(e.target.value),
+      }
     });
   };
 
@@ -47,24 +60,20 @@ const FurnitureForm: React.FC = () => {
     setIsGenerating(false)
   };
 
-  const updateSectionsData = (sectionCount: number) => {
-    if (sectionCount > sectionsData.length) {
-      const newData =[
-        ...rangeArray(sectionCount - sectionsData.length).map(_ => defaultSectionFormData)
-      ]
-      console.log(newData.length)
-      setSectionsData([
-        ...sectionsData,
-        ...newData]
-      )
-    }
-    else {
-      setSectionsData(sectionsData.slice(0, sectionCount))
-    }
-  }
-
   const handleSectionUpdate = (key: string, value: string, index: number) => {
-    console.log(key, value, index)
+    const originalIndex = index - 1
+    setSectionsData((previous) => 
+      previous.map((prevSection, prevIndex) => {
+        if (prevIndex === originalIndex) {
+          return {
+            ...prevSection,
+            [key]: Number(value)
+          }
+        }
+      
+        return prevSection
+      })
+    )
   }
 
   return (
@@ -134,7 +143,7 @@ const FurnitureForm: React.FC = () => {
         </Stack>
         { 
           sectionsData.map((data, index) => 
-            <SectionForm formData={data} sectionIndex={index + 1} onChange={handleSectionUpdate} />
+            <SectionForm key={index + 1} formData={data} sectionIndex={index + 1} onChange={handleSectionUpdate} />
           ) 
         }
       </Box>

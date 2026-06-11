@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { SectionFormData } from './interfaces/SectionFormData'
 import { Container, Box, Typography, Stack, TextField } from '@mui/material'
 
@@ -9,8 +8,6 @@ interface SectionFormProps {
 }
 
 function SectionForm({ formData, sectionIndex, onChange }: SectionFormProps) {
-    const [data, setData] = useState<SectionFormData>(formData)
-
     return (
         <Container sx={{ ml: 0 }}>
             <Box sx={{ mt: 4 }}>
@@ -21,14 +18,7 @@ function SectionForm({ formData, sectionIndex, onChange }: SectionFormProps) {
                       name="barCount"
                       type="number"
                       value={formData.barCount}
-                    //   onChange={(e: any) => { onChange('barCount', e.target.value, sectionIndex) }}
-                      onChange={(e: any) => {
-                        setData({
-                            ...data,
-                            barCount: e.target.value
-                        })
-                        console.log(e.target.value)
-                      }}
+                      onChange={(e: any) => { onChange('barCount', e.target.value, sectionIndex) }}
                       fullWidth
                       required
                     />
