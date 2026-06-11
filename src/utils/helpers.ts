@@ -1,0 +1,1 @@
+export const rangeArray = (length: number) => Array.from({ length }).map((_, index) => index)
